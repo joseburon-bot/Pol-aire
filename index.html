@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1e2d"><title>Polaire Hanse 375</title>
+<style>
+:root{--bg:#0b1e2d;--card:#12304a;--card2:#0d2538;--tx:#eef5fa;--mut:#8fb0c9;--acc:#3fa7ff;--ok:#2ecc71;--mid:#f1c40f;--bad:#e74c3c;--btn:#1f5280;--chip:#18405f;--sub:#cfe4f5;--ton:#5b3a12;--tontx:#ffd58a;--grid:#2b5578;--wh:#ffffff}
+html.night{--bg:#120808;--card:#241212;--card2:#1b0c0c;--tx:#efa69a;--mut:#cb887e;--acc:#e57869;--ok:#eba298;--mid:#df8275;--bad:#d26960;--btn:#592b29;--chip:#46201e;--sub:#e6a196;--ton:#502623;--tontx:#eea296;--grid:#663634;--wh:#f3b4a9}
+
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:0 12px 28px;user-select:none;-webkit-user-select:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 2px}
+.top h1{font-size:18px;margin:0}
+.gps{font-size:13px;padding:6px 10px;border-radius:20px;background:var(--card2);color:var(--mut)}
+.gps.on{color:var(--ok)}.gps.off{color:var(--bad)}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.lab{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.pct{font-size:88px;font-weight:800;text-align:center;line-height:1}
+.verdict{text-align:center;color:var(--mut);margin:6px 0 14px;font-size:16px;min-height:22px}
+.bar{height:14px;border-radius:7px;background:var(--card2);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;transition:width .3s}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center}
+.kpi div{background:var(--card2);border-radius:12px;padding:10px 4px}
+.kpi b{display:block;font-size:26px}.kpi small{color:var(--mut);font-size:12px}
+.step{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:center}
+.step.two{grid-template-columns:1fr 1.4fr 1fr}
+button{font:inherit;color:var(--wh);border:0;cursor:pointer;touch-action:manipulation}
+.b{min-height:58px;border-radius:14px;background:var(--btn);font-size:20px;font-weight:700}
+.b:active{background:var(--acc)}
+.val{text-align:center;font-size:34px;font-weight:800}.val small{font-size:15px;font-weight:500;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{padding:11px 14px;border-radius:22px;background:var(--card2);font-size:15px;border:2px solid transparent}
+.chip.act{border-color:var(--acc);background:var(--chip)}
+.tbtn{width:100%;min-height:50px;border-radius:14px;background:var(--card2);font-size:16px;color:var(--mut)}
+.tbtn.on{background:var(--ton);color:var(--tontx)}
+canvas{width:100%;display:block}
+.hint{font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+.hidden{display:none}
+
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;padding-bottom:0}
+main{flex:1;overflow-y:auto;padding-bottom:8px}
+.tab{display:none}.tab.act{display:block}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 0 4px;background:var(--bg)}
+nav button{background:var(--card);border-radius:14px;min-height:58px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button span{font-size:24px}
+nav button.act{background:var(--btn);color:var(--wh)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.quick .b{min-height:64px;font-size:17px;line-height:1.15}
+.quick small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+.wsum{display:flex;justify-content:space-around;margin-top:12px;text-align:center}
+.wsum b{font-size:26px;display:block}.wsum small{color:var(--mut);font-size:12px}
+
+.tog{font-size:22px;background:var(--card2);border-radius:20px;min-height:40px;min-width:48px;margin-left:8px}
+.tr{display:flex;align-items:center}
+
+html,body{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}
+body{font-variant-numeric:tabular-nums}
+main{overflow-y:auto;touch-action:manipulation}
+.pct{height:92px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+.verdict{height:22px;white-space:nowrap;overflow:hidden;min-height:0}
+.kpi b,.val,.wsum b{white-space:nowrap}
+.kpi div{height:68px}
+.val{min-width:0}
+.gps{white-space:nowrap}
+@media (max-height:760px){
+ .card{padding:10px;margin-bottom:8px}.pct{font-size:68px;height:70px}.kpi{margin-top:8px}.kpi div{height:58px}.kpi b{font-size:22px}
+ .b{min-height:46px;font-size:18px}.quick .b{min-height:52px}.quick{margin-top:8px}.chip{padding:8px 11px;font-size:14px}.chips{margin-top:8px;gap:6px}
+ nav button{min-height:48px}nav button span{font-size:20px}.top{padding:6px 2px}.val{font-size:28px}
+}
+canvas{max-height:36vh}
+@media (max-height:700px){canvas{max-height:27vh}.hint{display:none}}
+.fs{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;padding:10px}
+.fs.open{display:flex}
+.fs .x{align-self:flex-end;width:52px;height:52px;border-radius:26px;background:var(--btn);font-size:28px;line-height:1}
+.fs canvas{max-height:none;flex:1;width:100%;height:100%}
+.fswrap{flex:1;min-height:0}
+.zoomable{cursor:zoom-in}
+.ed{width:100%;border-collapse:collapse;font-size:12px}
+.ed th{color:var(--mut);font-weight:600;padding:2px}
+.ed input{width:100%;min-width:0;background:var(--card2);color:var(--tx);border:1px solid var(--grid);border-radius:6px;padding:6px 1px;text-align:center;font:inherit;user-select:text;-webkit-user-select:text}
+.sbtn{background:var(--card2);border-radius:20px;min-height:40px;padding:0 12px;font-size:14px;margin-left:8px}
+.sbtn.on{background:var(--ton);color:var(--tontx)}
+.scroll{overflow:auto;max-height:46vh}
+.help-red{background:#e74c3c!important;color:#fff!important;font-weight:800;font-size:20px;width:40px;min-width:40px;height:40px;padding:0!important;border-radius:20px!important}
+.top{flex-wrap:nowrap;gap:4px;min-height:52px}.top h1{font-size:16px;white-space:nowrap}
+.tr{flex:1;min-width:0;justify-content:flex-end;gap:4px}
+.tr .gps{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:6px 8px;text-align:center}
+.tr .sbtn,.tr .tog{margin-left:0!important;flex:0 0 auto;padding:0 8px;min-width:40px;height:40px;font-size:13px}
+.tr .help-red{width:40px}
+.top2{display:flex;gap:6px;align-items:center;padding:0 0 6px}.top2 .gps{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;padding:8px 10px}.top2 .sbtn{margin-left:0;flex:0 0 auto;height:40px;padding:0 10px;font-size:13px}.top .tr .gps{display:none}.top h1{flex:1}
+#edfs .scroll{max-height:none;height:100%}#edfs .ed{font-size:14px}#edfs .ed input{padding:12px 2px;font-size:16px}#edWrap{cursor:zoom-in}#edfs #edWrap{cursor:auto}
+.nmi{width:100%;min-width:0;background:var(--card2);color:var(--tx);border:1px solid var(--grid);border-radius:10px;padding:12px 6px;font:inherit;font-size:15px;text-align:center;user-select:text;-webkit-user-select:text}.nmi:disabled{opacity:.4}
+#dial{max-height:none}
+#recTab th,#recTab td{padding:5px 3px;border:1px solid var(--grid)}#recTab td b{display:block;font-size:14px}#recTab td small,#recTab td.rw{color:var(--mut);font-size:10px}#recTab th{color:var(--mut);font-weight:600}
+</style></head><body>
+<div class="top" style="display:block;min-height:0;padding:6px 2px 4px"><h1>⛵ Polaire Hanse 375</h1><div style="font-size:12px;font-style:italic;color:var(--acc);margin-top:1px">by Azzura</div></div>
+<div class="top2"><div class="gps" id="gps">GPS : démarrage…</div><button class="sbtn" id="gpsBtn">⏹ Stop</button><button class="sbtn help-red" id="helpBtn" aria-label="Aide">?</button><button class="tog" id="theme" aria-label="Jour / nuit" style="margin-left:0;height:40px;min-width:44px">🌙</button></div>
+<nav>
+ <button data-tab="perf" class="act"><span>🏁</span>Perf</button>
+ <button data-tab="polar"><span>🧭</span>Polaire</button>
+ <button data-tab="rec"><span>🔴</span>Enreg.</button>
+ <button data-tab="test"><span>⚙️</span>Test</button>
+</nav>
+<main style="padding-top:10px">
+<section class="tab act" id="t-perf">
+ <div class="card" style="padding:10px"><div class="lab" id="vSrc">✋ Vent réglé à la main</div><canvas id="dial" class="zoomable" data-fs="vent"></canvas>
+  <div class="kpi" style="margin-top:10px;grid-template-columns:repeat(4,1fr)"><div style="height:92px"><b id="vk1" style="font-size:32px;line-height:1.3">0.0</b><small style="font-size:13px">VOUS · nds</small></div><div style="height:92px"><b id="vk2" style="font-size:32px;line-height:1.3">0.0</b><small style="font-size:13px">CIBLE · nds</small></div><div style="height:92px"><b id="kdelta" style="font-size:32px;line-height:1.3">0.0</b><small style="font-size:13px">ÉCART · nds</small></div><div style="height:92px"><b id="vk3" style="font-size:32px;line-height:1.3">0.0</b><small style="font-size:13px">% POLAIRE</small></div></div>
+  <div class="hint" id="vHint">Toucher le cadran : plein écran</div></div>
+ <div class="card"><div class="verdict" id="verdict">En attente de vitesse GPS</div>
+  <div class="bar"><i id="barfill" style="width:0"></i></div></div>
+ <button class="tbtn" id="manBtn" style="margin-bottom:10px">✋ Réglage manuel du vent</button>
+ <div id="manual" class="hidden">
+ <button class="tbtn" id="sideBtn" style="margin-bottom:10px">⇄ Changer de bord (tribord / bâbord)</button>
+ <div class="card">
+  <div class="lab">Vent réel · force</div>
+  <div class="step two">
+   <button class="b" data-k="tws" data-d="-1">− 1</button>
+   <div class="val"><span id="twsv">12</span> <small>nds</small></div>
+   <button class="b" data-k="tws" data-d="1">+ 1</button>
+  </div>
+  <div class="chips" id="twsChips"></div>
+ </div>
+ <div class="card">
+  <div class="lab">Angle du vent réel (TWA)</div>
+  <div class="step">
+   <button class="b" data-k="twa" data-d="-5">−5</button>
+   <button class="b" data-k="twa" data-d="-1">−1</button>
+   <div class="val"><span id="twav">75</span><small>°</small></div>
+   <button class="b" data-k="twa" data-d="1">+1</button>
+   <button class="b" data-k="twa" data-d="5">+5</button>
+  </div>
+  <div class="chips" id="twaChips"></div>
+ </div>
+ </div>
+ <div style="display:none"><span id="pct"></span><span id="kact"></span><span id="kpol"></span><span id="twsv2"></span><span id="twav2"></span></div>
+</section>
+
+<section class="tab" id="t-rec">
+ <div class="card">
+  <div class="lab" id="recSt">⚪ Arrêté</div>
+  <button class="tbtn" id="recBtn" style="margin:8px 0">● Démarrer l’enregistrement</button>
+  <div class="hint">Navigation au vent stable, au moteur arrêté, sans courant si possible. Les mesures juste après un virement ou une manœuvre sont ignorées.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+   <select id="recP" class="nmi"><option value="85">Valeur retenue : P85</option><option value="90">Valeur retenue : P90</option><option value="95">Valeur retenue : P95</option></select>
+   <select id="recMin" class="nmi"><option value="3">Mini 3 mesures</option><option value="5">Mini 5 mesures</option><option value="10">Mini 10 mesures</option><option value="20">Mini 20 mesures</option></select>
+  </div>
+  <button class="tbtn" id="recTest" style="margin-top:8px">Test sans NMEA : non</button>
+ </div>
+ <div class="card"><div class="lab">Ma polaire réelle (nds) · <span id="recOk"></span></div>
+  <div style="overflow-x:auto"><table id="recTab" style="border-collapse:collapse;font-size:12px;text-align:center;min-width:100%"></table></div>
+  <div class="hint">Chiffre gras : vitesse retenue. Petit chiffre : nombre de mesures. Couleur : écart avec la polaire théorique. « ·n » : pas encore assez de mesures.</div>
+  <button class="tbtn" id="recClr" style="margin-top:10px">🗑 Effacer l’enregistrement</button>
+ </div>
+</section>
+
+<section class="tab" id="t-polar">
+ <div class="card" style="padding:10px"><div class="lab">Correction polaire : <b id="corv">100</b> %</div><div class="chips" style="margin-top:4px;flex-wrap:nowrap;gap:4px"><button class="chip" style="padding:10px 0;flex:1;text-align:center;font-size:13px" data-c="-1">−1</button><button class="chip" style="padding:10px 0;flex:1;text-align:center;font-size:14px" data-corset="85">85</button><button class="chip" style="padding:10px 0;flex:1;text-align:center;font-size:14px" data-corset="90">90</button><button class="chip" style="padding:10px 0;flex:1;text-align:center;font-size:14px" data-corset="95">95</button><button class="chip" style="padding:10px 0;flex:1;text-align:center;font-size:14px" data-corset="100">100</button><button class="chip" style="padding:10px 0;flex:1;text-align:center;font-size:14px" data-corset="105">105</button><button class="chip" style="padding:10px 0;flex:1;text-align:center;font-size:14px" data-corset="110">110</button><button class="chip" style="padding:10px 0;flex:1;text-align:center;font-size:13px" data-c="1">+1</button></div></div>
+ <div class="card"><div class="lab">Diagramme polaire · toucher pour agrandir</div><canvas id="polar" class="zoomable" data-fs="polar"></canvas>
+  <div class="hint">Courbe bleue = polaire pour le vent réglé · point blanc = cible · point de couleur = votre bateau</div></div>
+ <div class="card"><div class="lab">Historique du % polaire</div><canvas id="hist" class="zoomable" data-fs="hist"></canvas></div>
+</section>
+
+<section class="tab" id="t-test">
+ <div class="card" style="padding:12px"><div class="lab">Réglages NMEA · vent automatique</div>
+  <button class="tbtn" id="nmBtn">📡 Vent auto : OFF</button>
+  <div style="display:grid;grid-template-columns:.8fr 1.6fr 1fr;gap:6px;margin-top:8px">
+   <select id="nmProto" class="nmi"><option value="udp">UDP</option><option value="tcp">TCP</option></select>
+   <input id="nmIp" class="nmi" inputmode="decimal" placeholder="IP (TCP) ou vide (UDP)" autocapitalize="off">
+   <input id="nmPort" class="nmi" type="number" inputmode="numeric" placeholder="Port">
+  </div>
+  <select id="nmMode" class="nmi" style="margin-top:6px"><option value="auto">Vent : auto (vrai reçu, sinon calculé)</option><option value="true">Vent vrai reçu seulement (OpenCPN)</option><option value="app">Vent apparent → calculer le vrai</option></select>
+  <div class="hint" id="nmSt" style="text-align:left;margin-top:8px;font-size:13px">Désactivé</div>
+  <div class="lab" style="margin-top:12px;margin-bottom:4px">Flux NMEA reçu</div>
+  <div id="nmLog" style="background:var(--card2);border-radius:10px;padding:8px 10px;font-size:11px;font-family:monospace;max-height:110px;overflow-y:auto;color:var(--mut);line-height:1.35;min-height:48px">Aucune donnée reçue</div>
+ </div>
+ <div class="card">
+  <div class="lab">Mode test</div>
+  <button class="tbtn" id="testBtn">🧪 Activer : régler la vitesse à la main</button>
+  <div id="testBox" class="hidden" style="margin-top:12px">
+   <div class="step two">
+    <button class="b" data-k="stw" data-d="-0.1">− 0,1</button>
+    <div class="val"><span id="stwv">0.0</span> <small>nds</small></div>
+    <button class="b" data-k="stw" data-d="0.1">+ 0,1</button>
+   </div>
+   <div class="step two" style="margin-top:8px"><button class="b" data-k="stw" data-d="-1">− 1</button><div></div><button class="b" data-k="stw" data-d="1">+ 1</button></div>
+  </div>
+ </div>
+ <div class="card"><div class="lab">Éditer la polaire (nds)</div><button class="tbtn" id="edOpen" style="margin-bottom:8px;color:var(--tx)">⤢ Agrandir le tableau</button><div class="scroll" id="edWrap"><table class="ed" id="edT"></table></div><button class="tbtn" id="edReset" style="margin-top:8px">↺ Rétablir la polaire d’origine</button></div>
+ <div class="card"><div class="lab">À propos</div>
+  <div class="hint" style="text-align:left;font-size:14px">Polaire théorique du Hanse 375 (certificat ORC). La vitesse vient du GPS (vitesse fond) : un courant peut fausser le résultat. Le vent réel se règle dans l’onglet Perf.</div></div>
+</section>
+</main>
+<div class="fs" id="edfs"><button class="x" id="edx" aria-label="Fermer">✕</button><div class="fswrap"></div></div>
+<div class="fs" id="help"><button class="x" id="helpx" aria-label="Fermer">✕</button><div class="fswrap" style="overflow-y:auto;font-size:15px;line-height:1.45;user-select:text;-webkit-user-select:text">
+<h2 style="margin:4px 0 8px">Comment ça marche</h2>
+<p><b>Principe :</b> l'appli compare votre vitesse réelle (GPS) à la vitesse théorique de la polaire du bateau, pour le vent et l'angle que vous réglez. Le résultat est un % : 100 % = vous êtes sur la polaire.</p>
+<p><b>En haut :</b> l'indicateur GPS (✓ = vitesse reçue, ± = précision), <b>⏹ Stop / ▶ Start</b> pour arrêter ou relancer le GPS, <b>☀ Écran</b> pour garder l'écran allumé, <b>🌙/☀️</b> pour le mode jour/nuit.</p>
+<p><b>🏁 Perf :</b> le % polaire en grand (vert ≥ 95 %, jaune 85–95 %, rouge sous 85 %), votre vitesse, la vitesse polaire et l'écart en nœuds. En dessous, réglez vite le vent (±1 nd) et l'angle (±5°).</p>
+<p><b>🌬️ Vent :</b> réglage précis de la force du vent réel (TWS) et de l'angle du vent réel (TWA), avec des raccourcis (Près, Travers, Largue…). Maintenez un bouton pour faire défiler vite. L'appli ne mesure pas le vent : c'est à vous de le saisir.</p>
+<p><b>🧭 Polaire :</b> le diagramme (courbe bleue = polaire pour ce vent, point blanc = vitesse cible, point de couleur = votre bateau) et l'historique du % sur environ 5 minutes. Touchez un graphique pour l'agrandir, ✕ pour revenir. En bas, la <b>correction de la polaire</b> multiplie toutes les vitesses (95 % = polaire dégradée de 5 %).</p>
+<p><b>⚙️ Test :</b> le mode test permet de régler la vitesse à la main, sans GPS. Plus bas, le tableau permet de modifier chaque valeur de la polaire (enregistré sur l'appareil) et de revenir aux valeurs d'origine.</p>
+<p><b>🌬️ Cadran du vent (onglet Perf) :</b> l’étrave est en haut, tribord à droite (vert, zone 30–60° du près) et bâbord à gauche (rouge). La flèche montre d’où vient le vent vrai, la force est au centre. Dessous : votre vitesse, la vitesse polaire et le % . Sans NMEA, touchez le cadran pour changer de bord et utilisez « Réglage manuel ».</p>
+<p><b>📡 Vent auto (onglet Test, réglages NMEA) :</b> dans l’appli Android, recevez le vent du multiplexeur ou d’OpenCPN (MWV/VWR). Choisissez UDP ou TCP, l’IP (TCP seulement) et le port. Le mode Auto prend le vent vrai s’il est envoyé, sinon calcule le vrai depuis l’apparent avec la vitesse GPS.</p>
+<p><b>À savoir :</b> la vitesse est la vitesse fond GPS, donc un courant fausse le résultat. Sous 0,5 nd, l'appli affiche « -- ».</p>
+</div></div>
+<div class="fs" id="fs"><div id="fsrec" style="display:none;position:absolute;top:12px;left:12px;gap:8px;z-index:2"><button id="fsRec" style="background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700">● Enreg.</button><button id="fsStop" style="background:var(--btn);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;opacity:.45">■ Arrêt</button></div><button class="x" id="fsx" aria-label="Fermer">✕</button><div class="fswrap"><canvas id="fsc"></canvas></div></div>
+<script>const V=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+function setTheme(n){document.documentElement.classList.toggle('night',n);try{localStorage.setItem('hanseNight',n?'1':'0')}catch(e){}
+const t=document.getElementById('theme');t.textContent=n?'☀️':'🌙';document.querySelector('meta[name=theme-color]').content=V('bg');if(typeof render==='function')try{render()}catch(e){}}
+
+const TWS=[0,6,8,10,12,14,16,20,30];
+const POL={0:[0,0,0,0,0,0,0,0,0],
+40:[0,3.9,4.7,5.3,5.8,6.1,6.3,6.4,6.4],
+52:[0,4.92,5.88,6.63,7.14,7.40,7.51,7.55,7.6],
+60:[0,5.26,6.23,6.94,7.36,7.60,7.73,7.80,7.9],
+75:[0,5.51,6.52,7.18,7.54,7.79,7.99,8.24,8.5],
+90:[0,5.44,6.47,7.19,7.57,7.83,8.08,8.61,9.0],
+110:[0,4.85,5.96,6.85,7.40,7.73,8.01,8.66,9.2],
+120:[0,4.55,5.61,6.50,7.18,7.58,7.88,8.50,9.1],
+135:[0,3.90,4.97,5.86,6.63,7.22,7.59,8.16,8.8],
+150:[0,3.30,4.32,5.20,5.98,6.68,7.23,7.87,8.5],
+180:[0,3.0,4.0,4.8,5.5,6.2,6.7,7.4,8.0]};
+const POL0=JSON.parse(JSON.stringify(POL));
+try{const o=JSON.parse(localStorage.getItem('h375pol')||'null');if(o)for(const a in o)if(POL[a])POL[a]=o[a]}catch(e){}
+let CORR=100;try{const c=+localStorage.getItem('h375corr');if(c>=50&&c<=150)CORR=c}catch(e){}
+const TWA=Object.keys(POL).map(Number).sort((a,b)=>a-b);
+const idx=(a,v)=>{let i=0;while(i<a.length-2&&v>a[i+1])i++;return i};
+function polarTheo(twa,tws){twa=Math.min(180,Math.abs(twa));tws=Math.max(0,Math.min(30,tws));
+const i=idx(TWA,twa),j=idx(TWS,tws),a0=TWA[i],a1=TWA[i+1],w0=TWS[j],w1=TWS[j+1];
+const fa=(twa-a0)/(a1-a0),fw=(tws-w0)/(w1-w0),g=(a,w)=>POL[TWA[a]][w];
+const t=g(i,j)*(1-fw)+g(i,j+1)*fw,b=g(i+1,j)*(1-fw)+g(i+1,j+1)*fw;return (t*(1-fa)+b*fa)*CORR/100}
+
+let REC={c:{},n:0},RC={p:90,min:3,use:false,test:false},recOn=false,RW=[],recT=0;
+try{REC=JSON.parse(localStorage.getItem('h375rec'))||REC}catch(e){}
+try{Object.assign(RC,JSON.parse(localStorage.getItem('h375recCfg')||'{}'))}catch(e){}
+RC.use=false;
+const RTWS=[4,6,8,10,12,14,16,18,20,22,24],RTWA=[30,40,50,60,70,80,90,100,110,120,130,140,150,160,170,180];
+function recPct(a){const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(RC.p/100*(s.length-1))]/10}
+function realCell(twa,tws){const ab=Math.max(30,Math.min(180,Math.round(Math.abs(twa)/10)*10)),tb=Math.max(4,Math.min(24,Math.round(tws/2)*2)),a=REC.c[tb+'|'+ab];return a&&a.length>=RC.min?recPct(a):null}
+function polarSpeed(twa,tws){const t=polarTheo(twa,tws);if(!RC.use||tws<3)return t;const r=realCell(twa,tws);return r==null?t:r}
+function saveRec(){try{localStorage.setItem('h375rec',JSON.stringify(REC))}catch(e){}}
+function saveRC(){try{localStorage.setItem('h375recCfg',JSON.stringify(RC))}catch(e){}}
+function recTick(){
+ const act=!!(window.nmActive&&window.nmActive());
+ if(!recOn)return;
+ if(!(act||RC.test)){RW=[];return}
+ RW.push({a:S.twa,w:S.tws,s:S.stw});if(RW.length>10)RW.shift();
+ if(RW.length<10)return;
+ const rg=k=>Math.max(...RW.map(o=>o[k]))-Math.min(...RW.map(o=>o[k])),mn=k=>RW.reduce((t,o)=>t+o[k],0)/RW.length;
+ const a=mn('a'),w=mn('w'),s=mn('s');
+ if(s<1||a<25||rg('a')>8||rg('w')>2.5||rg('s')>.8)return;
+ const key=Math.max(4,Math.min(24,Math.round(w/2)*2))+'|'+Math.max(30,Math.min(180,Math.round(a/10)*10));
+ const arr=REC.c[key]||(REC.c[key]=[]);arr.push(Math.round(s*10));if(arr.length>300)arr.shift();REC.n++;
+ if(++recT%10===0)saveRec();
+}
+function updQ(){const b=$('fsRec'),c=$('fsStop');if(!b)return;b.textContent=recOn?'● En cours · '+REC.n:'● Enreg.';b.style.background=recOn?'var(--card2)':'var(--bad)';b.style.border=recOn?'2px solid var(--bad)':'0';b.style.color=recOn?'var(--bad)':'#fff';c.style.opacity=recOn?'1':'.45'}
+setInterval(()=>{recTick();updQ();if(TAB==='rec')paintRec()},1000);
+function paintRec(){
+ const act=!!(window.nmActive&&window.nmActive());
+ $('recSt').textContent=recOn?(act||RC.test?'🔴 Enregistrement… '+REC.n+' mesures retenues':'⏸ En attente du NMEA…'):'⚪ Arrêté · '+REC.n+' mesures en mémoire';
+ updQ();$('recBtn').textContent=recOn?'■ Arrêter':'● Démarrer l’enregistrement';$('recBtn').classList.toggle('on',recOn);
+ $('recP').value=RC.p;$('recMin').value=RC.min;
+ $('recTest').textContent='Test sans NMEA : '+(RC.test?'OUI':'non');$('recTest').classList.toggle('on',RC.test);
+ let ok=0,hd='<tr><th>TWA\\TWS</th>'+RTWS.map(w=>'<th>'+w+'</th>').join('')+'</tr>',bd='';
+ RTWA.forEach(a=>{bd+='<tr><th>'+a+'°</th>';RTWS.forEach(w=>{const arr=REC.c[w+'|'+a];
+  if(!arr||!arr.length){bd+='<td></td>';return}
+  if(arr.length<RC.min){bd+='<td class="rw"><small>·'+arr.length+'</small></td>';return}
+  ok++;const v=recPct(arr),th=polarTheo(a,w),p=th>0.1?v/th*100:100;
+  bd+='<td style="background:'+col(p)+'33"><b>'+v.toFixed(1)+'</b><small>'+arr.length+'</small></td>'});bd+='</tr>'});
+ $('recTab').innerHTML=hd+bd;$('recOk').textContent=ok+' cases fiables sur '+Object.keys(REC.c).length+' touchées';
+}
+
+const $=id=>document.getElementById(id);
+let S={tws:12,twa:75,stw:0,test:false};
+try{const s=JSON.parse(localStorage.getItem('h375')||'{}');if(s.tws!=null)S.tws=s.tws;if(s.twa!=null)S.twa=s.twa}catch(e){}
+try{S.side=localStorage.getItem('h375side')==='-1'?-1:1}catch(e){S.side=1}
+const LIM={tws:[0,40],twa:[0,180],stw:[0,15]};
+const col=p=>p>=95?V('ok'):p>=85?V('mid'):V('bad');
+const TWSC=[6,8,10,12,14,16,20,25];
+const TWAC=[['Près',52],['Bon plein',60],['Travers',90],['Largue',110],['Grand largue',135],['Vent arrière',150]];
+let hist=[],TAB='perf',FS=null;
+
+function build(){
+ $('twsChips').innerHTML=TWSC.map(v=>`<button class="chip" data-set="tws" data-v="${v}">${v}</button>`).join('');
+ $('twaChips').innerHTML=TWAC.map(([n,v])=>`<button class="chip" data-set="twa" data-v="${v}">${n} ${v}°</button>`).join('');
+ document.addEventListener('click',e=>{const c=e.target.closest('[data-set]');if(c){S[c.dataset.set]=+c.dataset.v;render()}});
+}
+function bump(k,d){const r=Math.round((S[k]+d)*10)/10;S[k]=Math.max(LIM[k][0],Math.min(LIM[k][1],r));render()}
+function hold(el){const k=el.dataset.k,d=+el.dataset.d;let t,iv;
+ const stop=()=>{clearTimeout(t);clearInterval(iv)};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();bump(k,d);t=setTimeout(()=>{iv=setInterval(()=>bump(k,d),110)},450)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,stop))}
+
+function render(){
+ try{localStorage.setItem('h375',JSON.stringify({tws:S.tws,twa:S.twa}))}catch(e){}
+ const tt=S.tws.toFixed(S.tws%1?1:0);$('twsv').textContent=tt;$('twsv2').textContent=tt;$('twav').textContent=Math.round(S.twa);$('twav2').textContent=Math.round(S.twa);$('stwv').textContent=S.stw.toFixed(1);
+ document.querySelectorAll('[data-set]').forEach(c=>c.classList.toggle('act',S[c.dataset.set]===+c.dataset.v));
+ const pol=polarSpeed(S.twa,S.tws),moving=S.stw>=0.5,pct=moving&&pol>0.1?S.stw/pol*100:0;
+ $('pct').textContent=moving?Math.round(pct)+'%':'--';$('pct').style.color=moving?col(pct):V('mut');
+ $('verdict').textContent=!moving?'À l’arrêt ou en attente de vitesse':pct>=95?'Excellent — vous êtes sur la polaire':pct>=85?'Correct — il reste une marge':'Sous la polaire : voiles, réglages, courant ?';
+ const bf=$('barfill');bf.style.width=Math.min(100,pct/1.2)+'%';bf.style.background=moving?col(pct):'transparent';
+ $('kact').textContent=S.stw.toFixed(1);$('kpol').textContent=pol.toFixed(1);
+ const dl=S.stw-pol;$('kdelta').textContent=moving?(dl>=0?'+':'')+dl.toFixed(1):'–';
+ $('corv').textContent=CORR;document.querySelectorAll('[data-corset]').forEach(b=>b.classList.toggle('act',+b.dataset.corset===CORR));
+ $('fsrec').style.display=FS==='vent'?'flex':'none';updQ();
+ if(TAB==='rec')paintRec();
+ drawVent(pol,moving,pct);
+ if(TAB==='polar'&&!FS){drawPolar(pol,moving,pct);drawHist()}
+ if(FS){FS==='polar'?drawPolar(pol,moving,pct,$('fsc')):FS==='vent'?drawVent(pol,moving,pct,$('fsc')):drawHist($('fsc'))}}
+
+function setup(c,hRatio){const dpr=window.devicePixelRatio||1,w=c.clientWidth,h=Math.round(w*hRatio);
+ c.style.height=h+'px';c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function fsRatio(c){return Math.max(.3,(c.parentElement.clientHeight-4)/c.parentElement.clientWidth)}
+function drawPolar(pol,moving,pct,cv){const c=cv||$('polar');const[x,W,H]=setup(c,cv?fsRatio(c):0.95);
+ const cx=W/2,cy=H/2,R=Math.min(W,H)/2-26,max=10;
+ x.lineWidth=1;x.strokeStyle=V('grid');x.fillStyle=V('mut');x.font='11px sans-serif';
+ for(let s=2;s<=max;s+=2){x.beginPath();x.arc(cx,cy,R*s/max,0,7);x.stroke();x.fillText(s,cx+3,cy-R*s/max-2)}
+ for(let a=0;a<360;a+=30){const r=a*Math.PI/180;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*Math.sin(r),cy-R*Math.cos(r));x.stroke();
+  x.fillText((a<=180?a:360-a)+'°',cx+(R+13)*Math.sin(r)-9,cy-(R+13)*Math.cos(r)+4)}
+ x.strokeStyle=V('acc');x.lineWidth=3;
+ [1,-1].forEach(sd=>{x.beginPath();for(let a=0;a<=180;a+=3){const v=polarSpeed(a,S.tws),r=a*Math.PI/180,px=cx+sd*R*v/max*Math.sin(r),py=cy-R*v/max*Math.cos(r);a?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()});
+ const r=Math.min(180,S.twa)*Math.PI/180,px=cx+R*Math.min(S.stw,max)/max*Math.sin(r),py=cy-R*Math.min(S.stw,max)/max*Math.cos(r);
+ x.fillStyle=V('wh');x.beginPath();x.arc(cx+R*pol/max*Math.sin(r),cy-R*pol/max*Math.cos(r),4,0,7);x.fill();
+ if(moving){x.fillStyle=col(pct);x.beginPath();x.arc(px,py,10,0,7);x.fill();x.strokeStyle=V('wh');x.lineWidth=2;x.stroke()}
+ x.fillStyle=V('mut');x.fillText('↑ vent',cx-16,12)}
+function drawHist(cv){const c=cv||$('hist');const[x,W,H]=setup(c,cv?fsRatio(c):0.4);const y=p=>H-6-(Math.min(p,120)/120)*(H-14);
+ x.font='11px sans-serif';[85,95,100].forEach(l=>{x.strokeStyle=V('grid');x.lineWidth=1;x.beginPath();x.moveTo(0,y(l));x.lineTo(W,y(l));x.stroke();x.fillStyle=V('mut');x.fillText(l+'%',3,y(l)-3)});
+ x.lineWidth=3;for(let i=1;i<hist.length;i++){x.strokeStyle=col(hist[i]);x.beginPath();x.moveTo((i-1)/300*W,y(hist[i-1]));x.lineTo(i/300*W,y(hist[i]));x.stroke()}}
+
+
+function drawVent(pol,moving,pct,cv){
+ $('vk1').textContent=S.stw.toFixed(1);$('vk1').style.color=moving?col(pct):V('mut');$('vk2').textContent=pol.toFixed(1);$('kdelta').style.color=moving?(S.stw>=pol?V('ok'):V('bad')):V('mut');
+ $('vk3').textContent=moving?Math.round(pct)+'%':'--';$('vk3').style.color=moving?col(pct):V('mut');
+ const act=!!(window.nmActive&&window.nmActive());
+ $('vSrc').textContent=act?'📡 Vent '+window.nmSrc():'✋ Vent réglé à la main';
+ $('vHint').style.visibility=act?'hidden':'visible';
+ if(!cv&&TAB!=='perf')return;
+ const[x,W,H]=setup(cv||$('dial'),cv?fsRatio(cv):0.85),rd=Math.PI/180;
+ const cx=W/2,cy=cv?Math.min(H*.42,W/2+10):H/2,R=cv?Math.min(W/2-30,cy-30):Math.min(W,H)/2-26;
+ const P=(a,r)=>[cx+r*Math.sin(a*rd),cy-r*Math.cos(a*rd)];
+ x.lineWidth=2;x.strokeStyle=V('grid');x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+ x.globalAlpha=.55;x.lineWidth=cv?22:16;
+ [1,-1].forEach(sd=>{x.strokeStyle=sd>0?V('ok'):V('bad');x.beginPath();const a0=(sd>0?30:-60)-90,a1=(sd>0?60:-30)-90;x.arc(cx,cy,R-(cv?11:8),a0*rd,a1*rd);x.stroke()});
+ x.globalAlpha=1;x.lineWidth=1;x.strokeStyle=V('grid');
+ for(let a=0;a<360;a+=10){const l=a%30===0?11:5,p=P(a,R),q=P(a,R-l);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()}
+ x.fillStyle=V('mut');x.font=(cv?15:12)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';
+ for(let a=0;a<360;a+=30){const p=P(a,R+(cv?17:14));x.fillText(a<=180?a:360-a,p[0],p[1])}
+ x.fillStyle=V('ok');x.fillText('TRIBORD',cx+R*.52,cy+R*.86);x.fillStyle=V('bad');x.fillText('BÂBORD',cx-R*.52,cy+R*.86);
+ const th=S.side*Math.min(180,S.twa),sn=Math.sin(th*rd),cs=Math.cos(th*rd),k=.72*R,hl=cv?26:20,hw=cv?13:10;
+ const tip=[cx+k*sn,cy-k*cs],base=[tip[0]+hl*sn,tip[1]-hl*cs],st=[cx+(R-3)*sn,cy-(R-3)*cs];
+ x.strokeStyle=V('wh');x.fillStyle=V('wh');x.lineWidth=cv?7:5;x.lineCap='round';
+ x.beginPath();x.moveTo(st[0],st[1]);x.lineTo(base[0],base[1]);x.stroke();
+ x.beginPath();x.moveTo(tip[0],tip[1]);x.lineTo(base[0]+hw*cs,base[1]+hw*sn);x.lineTo(base[0]-hw*cs,base[1]-hw*sn);x.closePath();x.fill();
+ const f=cv?1.4:1;
+ x.fillStyle=V('tx');x.font='bold '+34*f+'px sans-serif';x.fillText(S.tws.toFixed(1),cx,cy-10*f);
+ x.font=12*f+'px sans-serif';x.fillStyle=V('mut');x.fillText('nds vrai',cx,cy+14*f);
+ x.font='bold '+15*f+'px sans-serif';x.fillStyle=S.side>0?V('ok'):V('bad');x.fillText(Math.round(S.twa)+'° '+(S.side>0?'tribord':'bâbord'),cx,cy+34*f);
+ if(cv){const y0=cy+R+50,items=[['VOUS',moving?S.stw.toFixed(1):'--',moving?col(pct):V('mut')],['CIBLE',pol.toFixed(1),V('wh')],['ÉCART',moving?(S.stw>=pol?'+':'')+(S.stw-pol).toFixed(1):'–',moving?(S.stw>=pol?V('ok'):V('bad')):V('mut')],['%',moving?Math.round(pct)+'%':'--',moving?col(pct):V('mut')]];
+  items.forEach((it,i)=>{const px=W*(i*2+1)/8;x.fillStyle=V('mut');x.font='13px sans-serif';x.fillText(it[0],px,y0);x.fillStyle=it[2];x.font='bold 36px sans-serif';x.fillText(it[1],px,y0+36)})}}
+function flipSide(){if(window.nmActive&&window.nmActive())return;S.side=-S.side;try{localStorage.setItem('h375side',S.side)}catch(e){}render()}
+$('fsc').addEventListener('click',()=>{if(FS==='vent')flipSide()});
+
+$('sideBtn').addEventListener('click',flipSide);
+function showMan(o){$('manual').classList.toggle('hidden',!o);$('manBtn').classList.toggle('on',o)}
+$('manBtn').addEventListener('click',()=>showMan($('manual').classList.contains('hidden')));
+try{showMan(!JSON.parse(localStorage.getItem('nmeacfg')||'{}').on)}catch(e){showMan(true)}
+
+$('recBtn').addEventListener('click',()=>{recOn=!recOn;RW=[];if(!recOn)saveRec();paintRec()});
+$('fsRec').addEventListener('click',()=>{if(!recOn)$('recBtn').click()});
+$('fsStop').addEventListener('click',()=>{if(recOn)$('recBtn').click()});
+$('recP').addEventListener('change',e=>{RC.p=+e.target.value;saveRC();render();paintRec()});
+$('recMin').addEventListener('change',e=>{RC.min=+e.target.value;saveRC();render();paintRec()});
+$('recTest').addEventListener('click',()=>{RC.test=!RC.test;saveRC();paintRec()});
+$('recClr').addEventListener('click',()=>{if(confirm('Effacer tout l’enregistrement ?')){REC={c:{},n:0};saveRec();paintRec()}});
+
+let sm=[],wid=null;
+function setGps(t,on){const g=$('gps');g.textContent=t;g.className='gps '+(on?'on':'off')}
+function stopGps(){if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}sm=[];if(!S.test)S.stw=0;setGps('GPS arrêté',false);$('gpsBtn').textContent='▶ Start';render()}
+function startGps(){
+ if(!navigator.geolocation){setGps('GPS indisponible',false);return}
+ if(wid!=null)return;$('gpsBtn').textContent='⏹ Stop';
+ wid=navigator.geolocation.watchPosition(p=>{if(S.test)return;const v=p.coords.speed;
+  if(v==null||isNaN(v)){setGps('GPS : en attente de vitesse…',false);return}
+  let k=v*1.94384;if(k<0.3)k=0;sm.push(k);if(sm.length>3)sm.shift();S.stw=sm.reduce((a,b)=>a+b)/sm.length;
+  window.gpsFix=Date.now();setGps('GPS ✓ ±'+Math.round(p.coords.accuracy)+' m',true);render()},
+  e=>setGps(e.code===1?'GPS refusé : autorisez la position':'GPS : '+e.message,false),
+  {enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+
+$('testBtn').addEventListener('click',()=>{S.test=!S.test;$('testBox').classList.toggle('hidden',!S.test);
+ $('testBtn').classList.toggle('on',S.test);$('testBtn').textContent=S.test?'🧪 Test activé — toucher pour revenir au GPS':'🧪 Activer : régler la vitesse à la main';
+ if(S.test){S.stw=6;setGps('Mode test (GPS ignoré)',false)}else{S.stw=0;sm=[];setGps('GPS : en attente…',false)}render()});
+setInterval(()=>{const pol=polarSpeed(S.twa,S.tws);if(S.stw>=0.5&&pol>0.1){hist.push(S.stw/pol*100);if(hist.length>300)hist.shift();if(FS==='hist')drawHist($('fsc'));else if(TAB==='polar'&&!FS)drawHist()}},1000);
+let WL=null,WANT=true;
+async function wake(){if(!WANT||WL||!navigator.wakeLock)return;try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){WL=null}}
+function sleepOk(){WANT=false;if(WL){WL.release();WL=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+document.addEventListener('pointerdown',()=>wake());
+
+$('gpsBtn').addEventListener('click',()=>{wid!=null?stopGps():startGps()});
+document.querySelectorAll('.zoomable').forEach(c=>c.addEventListener('click',()=>{FS=c.dataset.fs;$('fs').classList.add('open');render()}));
+$('fsx').addEventListener('click',()=>{FS=null;$('fs').classList.remove('open');render()});
+function setCorr(v){CORR=Math.max(50,Math.min(150,v));try{localStorage.setItem('h375corr',CORR)}catch(e){}render()}
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>setCorr(CORR+ +b.dataset.c)));
+document.querySelectorAll('[data-corset]').forEach(b=>b.addEventListener('click',()=>setCorr(+b.dataset.corset)));
+function buildEd(){const t=$('edT');let h='<tr><th>TWA\\TWS</th>'+TWS.slice(1).map(w=>'<th>'+w+'</th>').join('')+'</tr>';
+ TWA.filter(a=>a>0).forEach(a=>{h+='<tr><th>'+a+'°</th>'+TWS.slice(1).map((w,j)=>'<td><input type="number" step="0.01" inputmode="decimal" data-a="'+a+'" data-j="'+(j+1)+'" value="'+POL[a][j+1]+'"></td>').join('')+'</tr>'});t.innerHTML=h}
+$('edT').addEventListener('change',e=>{const i=e.target;if(!i.dataset.a)return;const v=parseFloat(i.value);if(isNaN(v)||v<0){i.value=POL[i.dataset.a][i.dataset.j];return}
+ POL[i.dataset.a][i.dataset.j]=v;try{localStorage.setItem('h375pol',JSON.stringify(POL))}catch(_){}render()});
+$('edReset').addEventListener('click',()=>{if(!confirm('Rétablir la polaire d’origine ?'))return;for(const a in POL0)POL[a]=JSON.parse(JSON.stringify(POL0[a]));try{localStorage.removeItem('h375pol')}catch(_){}buildEd();render()});
+buildEd();
+window.addEventListener('resize',render);
+document.querySelectorAll('nav [data-tab]').forEach(b=>b.addEventListener('click',()=>{TAB=b.dataset.tab;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('act',t.id==='t-'+TAB));document.querySelectorAll('nav [data-tab]').forEach(n=>n.classList.toggle('act',n===b));render()}));
+build();document.querySelectorAll('button[data-k]').forEach(hold);wake();startGps();render();
+
+document.getElementById('theme').addEventListener('click',()=>setTheme(!document.documentElement.classList.contains('night')));
+setTheme((()=>{try{return localStorage.getItem('hanseNight')==='1'}catch(e){return false}})());
+$('helpBtn').addEventListener('click',()=>$('help').classList.add('open'));$('helpx').addEventListener('click',()=>$('help').classList.remove('open'));(function(){const w=$('edWrap'),home=w.parentNode,nx=w.nextSibling,o=$('edfs');
+const card=home.closest('.card');card.addEventListener('click',e=>{if(e.target.closest('#edReset')||o.classList.contains('open'))return;o.querySelector('.fswrap').appendChild(w);o.classList.add('open')});
+$('edx').addEventListener('click',()=>{o.classList.remove('open');home.insertBefore(w,nx)})})();(function(){
+function NN(){
+  const C=window.Capacitor; if(!C) return null;
+  try{ return (C.Plugins&&C.Plugins.NmeaNet)||(C.registerPlugin&&C.registerPlugin('NmeaNet'))||null }catch(e){return null}
+}
+let cfg={proto:'udp',ip:'255.255.255.255',port:10110,on:false,mode:'auto'};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('nmeacfg')||'{}'))}catch(e){}
+let buf='',last=0,rx=0,tx=null,ty=null,awa=null,aws=null,retry=null,run=false,lis=false;
+const st=t=>{$('nmSt').textContent=t};
+const save=()=>{try{localStorage.setItem('nmeacfg',JSON.stringify(cfg))}catch(e){}};
+function paint(){
+  $('nmBtn').textContent='📡 Vent auto : '+(cfg.on?'ON':'OFF');
+  $('nmBtn').classList.toggle('on',cfg.on);
+  $('nmProto').value=cfg.proto;
+  $('nmIp').value=cfg.ip||'';
+  $('nmPort').value=cfg.port;
+  $('nmIp').disabled=false;
+  $('nmMode').value=cfg.mode||'auto';
+}
+const kn=(v,u)=>u==='M'?v*1.94384:u==='K'?v*0.539957:v;
+function ck(l){const i=l.indexOf('*');if(i<0)return true;let c=0;for(let k=1;k<i;k++)c^=l.charCodeAt(k);return c===parseInt(l.slice(i+1,i+3),16)}
+let lastT=0,SRC='';
+function wind(a,ref,s){
+  const m=cfg.mode||'auto',now=Date.now();
+  if(ref==='T'){if(m==='app')return;lastT=now}else{if(m==='true')return;if(m==='auto'&&now-lastT<5000)return}
+  last=now;SRC=ref==='T'?'vrai reçu':'calculé (apparent → vrai)';
+  const r=a*Math.PI/180;let x,y;
+  if(ref==='T'){x=s*Math.cos(r);y=s*Math.sin(r);awa=null}
+  else{const vb=S.stw>=0.5?S.stw:0;x=s*Math.cos(r)-vb;y=s*Math.sin(r);awa=Math.round(a);aws=s}
+  tx=tx==null?x:tx+.15*(x-tx);ty=ty==null?y:ty+.15*(y-ty);
+  S.tws=Math.min(40,Math.round(Math.hypot(tx,ty)*10)/10);
+  S.twa=Math.min(180,Math.round(Math.abs(Math.atan2(ty,tx)*180/Math.PI)));
+  if(Math.abs(ty)>0.3){S.side=ty>=0?1:-1;try{localStorage.setItem('h375side',S.side)}catch(e){}}
+  render();
+}
+window.nmActive=()=>cfg.on&&run&&last&&Date.now()-last<8000;
+window.nmSrc=()=>SRC;
+function nmSpeed(s){if(S.test||Date.now()-(window.gpsFix||0)<5000)return;S.stw=s;render()}
+function line(l){
+  l=l.trim().replace(/^\\[^\\]*\\/,'');if(l[0]!=='$'&&l[0]!=='!')return;if(!ck(l))return;
+  const f=l.split('*')[0].split(','),t=f[0].slice(3);
+  if(t==='MWV'){if(f[5]!=='A')return;const a=parseFloat(f[1]),s=parseFloat(f[3]);if(isNaN(a)||isNaN(s))return;wind(a,f[2],kn(s,f[4]))}
+  else if(t==='VWR'){const a=parseFloat(f[1]),s=parseFloat(f[3]);if(isNaN(a)||isNaN(s))return;wind(f[2]==='L'?360-a:a,'R',s)}
+  else if(t==='VWT'){const a=parseFloat(f[1]),s=parseFloat(f[3]);if(isNaN(a)||isNaN(s))return;wind(f[2]==='L'?360-a:a,'T',s)}
+  else if(t==='VTG'){const s=parseFloat(f[5]);if(!isNaN(s)&&s>=0){nmSpeed(s)}}
+  else if(t==='RMC'){const s=parseFloat(f[7]);if(!isNaN(s)&&s>=0&&f[2]==='A')nmSpeed(s)}
+}
+function addLog(l){
+  const el=$('nmLog'); if(!el) return;
+  const t=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const line='['+t+'] '+l.slice(0,80);
+  let txt=el.textContent||'';
+  if(txt==='Aucune donnée reçue') txt='';
+  const lines=(txt?txt.split('\n'):[]).concat(line).slice(-8);
+  el.textContent=lines.join('\n');
+  el.scrollTop=el.scrollHeight;
+}
+function feed(txt,whole){
+  rx=Date.now();buf+=txt;
+  const p=buf.split(/\r\n|\n|\r/);
+  buf=whole?'':(p.pop()||'');
+  if(buf.length>2000)buf='';
+  p.forEach(l=>{if(l.trim()){addLog(l.trim());line(l)}});
+}
+function again(){clearTimeout(retry);retry=setTimeout(()=>{if(run)start()},3000)}
+async function stop(){
+  run=false;clearTimeout(retry);
+  const n=NN();try{if(n)await n.stop()}catch(e){}
+  tx=ty=null;last=rx=0;st('Désactivé');
+}
+async function start(){
+  const n=NN();
+  if(!n){
+    st('Disponible seulement dans l’appli Android (APK).');
+    return;
+  }
+  await stop();
+  run=true;
+  st(cfg.proto==='udp'?'Écoute UDP sur le port '+cfg.port+'…':'Connexion TCP…');
+  try{
+    if(!lis){
+      n.addListener('data',e=>{if(e&&e.text!=null)feed(e.text,!!e.whole)});
+      n.addListener('state',e=>{if(e&&e.state==='open')st(cfg.proto==='udp'?'À l’écoute UDP '+cfg.port+' — en attente de données…':'Connecté en TCP — en attente…')});
+      n.addListener('error',e=>{st((e&&e.message)||'Erreur réseau');again()});
+      lis=true;
+    }
+    let host=(cfg.ip||'').trim();
+    if(cfg.proto==='udp'&&(host===''||host==='255.255.255.255'||host==='0.0.0.0')) host='';
+    await n.start({proto:cfg.proto,host:host,port:+cfg.port});
+  }catch(e){
+    st('Erreur : '+(e.message||e));
+    again();
+  }
+}
+$('nmBtn').addEventListener('click',()=>{cfg.on=!cfg.on;save();paint();cfg.on?start():stop()});
+$('nmProto').addEventListener('change',e=>{cfg.proto=e.target.value;save();paint();if(cfg.on)start()});
+$('nmIp').addEventListener('change',e=>{cfg.ip=e.target.value.trim();save();if(cfg.on)start()});
+$('nmPort').addEventListener('change',e=>{const p=parseInt(e.target.value);if(p>0&&p<65536){cfg.port=p;save();if(cfg.on)start()}else paint()});
+$('nmMode').addEventListener('change',e=>{cfg.mode=e.target.value;save()});
+setInterval(()=>{
+  if(!cfg.on||!run)return;
+  const d=Date.now()-last,dr=Date.now()-rx;
+  if(rx&&dr<8000&&!(last&&d<8000))st('Données reçues, mais pas de vent (MWV, VWR ou VWT)');
+  else if(last&&d<8000)st('✓ Vent reçu'+(awa!=null?' · apparent '+awa+'° / '+aws.toFixed(1)+' nds':' · vent vrai')+' → TWA '+S.twa+'° · TWS '+S.tws+' nds');
+  else if(rx)st('Plus de données depuis '+Math.round(dr/1000)+' s');
+},1000);
+paint();
+if(cfg.on)start();
+})();</script></body></html>
